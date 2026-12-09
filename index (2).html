@@ -1,0 +1,145 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monday overbooking review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a revenue manager's Monday worksheet, calm and exact
+   IDEA: the hotel's night-by-night arrivals sheet with a verdict stamped on each night
+   PICTURE: seven arrival nights as bars you can pick; the chosen night's verdict beside them
+   COLOUR and TYPE: the team deck's deep green, stone panels, one brick accent for hold-off; Schibsted Grotesk
+   LAYOUT: finding and week figure first, then the night sheet, then the model evidence */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f4,#0f1d18);--panel:light-dark(#ffffff,#16291f);--ink:light-dark(#14271f,#e6efe9);--mute:light-dark(#56655e,#9fb3a9);--line:light-dark(#d3ddd8,#2b4136);--green:light-dark(#1a4234,#1a4234);--acc:light-dark(#1e6a4f,#5fc39a);--brick:light-dark(#b8361d,#ff8a6b);--soft:light-dark(#e4eee9,#1d3328)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0;line-height:1.08;text-wrap:balance}.mute{color:var(--mute)}.small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{background:var(--green);color:#fff}.top .eyebrow{font-size:13px;opacity:.8}
+.top h1{font-size:clamp(30px,4.4vw,48px);margin-top:6px}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);margin-top:22px;align-items:end}
+.big{font-size:clamp(56px,9vw,104px);font-weight:700;line-height:1}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.kv div{border-top:1px solid rgba(255,255,255,.3);padding-top:8px}.kv b{display:block;font-size:28px;line-height:1.1}
+@media(max-width:700px){.hero{grid-template-columns:1fr}}
+</style>
+<header class="band top"><div class="wrap">
+ <div class="eyebrow">City Hotel · revenue manager's Monday decision · Team 27, QM 47400</div>
+ <h1>How many extra rooms should we accept for each arrival night of the demo week?</h1>
+ <div class="hero">
+  <div><div class="big" id="wkRate"></div>
+   <div style="font-size:18px;font-weight:500;margin-top:6px">estimated late-cancellation or no-show rate for the week</div>
+   <div class="small" style="opacity:.85;margin-top:4px" id="wkSub"></div></div>
+  <div class="kv">
+   <div><b>24</b><span class="small">extra rooms a night, today's rule of thumb (8% of 300 rooms)</span></div>
+   <div><b id="wkHold"></b><span class="small">nights where the evidence is too weak to raise the limit</span></div>
+  </div>
+ </div>
+</div></header>
+
+<style>
+.sheet{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,40px)}
+@media(max-width:860px){.sheet{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:clamp(16px,2.4vw,26px)}
+.nights{display:grid;gap:6px;margin-top:14px}
+.night{display:grid;grid-template-columns:6.4em minmax(0,1fr) 7.6em;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 10px;border:1px solid transparent;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.night:hover{background:var(--soft)}.night[aria-selected=true]{background:var(--soft);border-color:var(--acc)}
+.night:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.track{height:18px;background:light-dark(#edf1ef,#203a2e);border-radius:3px;position:relative}
+.fill{height:100%;background:var(--acc);border-radius:3px;transition:width .4s}
+.night .v{text-align:right;font-weight:700;white-space:nowrap}.night .d b{display:block}.night .d span{font-size:13px;color:var(--mute)}
+.flag{display:inline-block;font-size:12px;font-weight:700;color:var(--brick);margin-left:6px}
+.verdict{font-size:clamp(24px,3vw,32px);font-weight:700;color:var(--brick);margin:10px 0 4px}
+.verdict.ok{color:var(--acc)}
+.rate2{font-size:clamp(44px,6vw,64px);font-weight:700;line-height:1}
+.rules{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.rules li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;padding:10px 12px;border-radius:8px;background:var(--soft)}
+.rules .x{font-weight:700}.rules li.fail .x{color:var(--brick)}.rules li.pass .x{color:var(--acc)}
+.next{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-weight:500}
+</style>
+<main class="band"><div class="wrap">
+ <h2 style="font-size:clamp(24px,3vw,32px)">Night by night</h2>
+ <p class="mute" style="margin:6px 0 18px;max-width:70ch">Pick an arrival night. Each bar is the model's average estimated rate for that night's bookings; the verdict on the right applies the team's two hold-off rules. Use the arrow keys to move between nights.</p>
+ <div class="sheet">
+  <div class="card"><h3 style="font-size:18px">Estimated late-cancel or no-show rate, by arrival night</h3>
+   <div class="nights" id="nights" role="tablist" aria-label="Arrival night"></div>
+   <p class="small mute" style="margin:12px 0 0">Bars share one scale, 0 to 10%. Hold-off marks a night where at least one rule fails.</p></div>
+  <div class="card" id="detail" aria-live="polite">
+   <div class="mute small" id="dDate"></div>
+   <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-top:6px"><span class="rate2" id="dRate"></span><span id="dN" class="mute"></span></div>
+   <div class="verdict" id="dVerdict"></div>
+   <ul class="rules" id="dRules"></ul>
+   <div class="next" id="dNext"></div>
+  </div>
+ </div>
+</div></main>
+
+<style>
+.ev{background:var(--panel);border-top:1px solid var(--line)}
+.evg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,36px);margin-top:18px}
+@media(max-width:860px){.evg{grid-template-columns:1fr}}
+.stat b{display:block;font-size:34px;line-height:1.1}
+.folds{display:grid;gap:6px;margin-top:10px}.fr{display:grid;grid-template-columns:3.6em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:14px}
+.fr .track{height:12px}.fr .v{text-align:right;font-variant-numeric:tabular-nums}
+.base{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--brick)}
+details{margin-top:22px}summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center}
+</style>
+<section class="band ev"><div class="wrap">
+ <h2 style="font-size:clamp(24px,3vw,32px)">Model evidence</h2>
+ <p class="mute" style="margin:6px 0 0;max-width:72ch" id="evModel"></p>
+ <div class="evg">
+  <div class="stat"><b id="evAp"></b><span id="evApSub" class="small mute"></span>
+   <div class="folds" id="folds"></div><p class="small mute" style="margin:6px 0 0">Red line: random ranking, <span id="evRnd"></span>.</p></div>
+  <div class="stat"><b id="evTimes"></b><span class="small mute">better than ranking bookings at random. Gradient boosting scored higher on average (0.246) but lost one of five folds, so under our rule, set in advance, logistic regression stays champion.</span></div>
+  <div class="stat"><b id="evAct"></b><span class="small mute" id="evActSub"></span></div>
+ </div>
+ <details><summary>How the numbers are made</summary>
+  <p class="mute" style="max-width:76ch">Each booking's score is the model's probability, corrected from balanced class weights back to the training base rate (<span id="evBase"></span>). A night's estimate is the mean of its bookings' corrected scores. The demo week is the seven consecutive dates with the most City Hotel validation bookings; validation rows were held out from cross-validation. A "group" is a block of identical booking records. The 300-room size and the 8% rule are planning assumptions: the booking data has no room counts.</p>
+  <p class="small mute">Sources: the team's P2P results export and scored validation rows (evidence pack), and the team poster "Predicting Costly Hotel Cancellations". Data: Hotel Booking Demand (António et al., 2019; Kaggle).</p>
+ </details>
+</div></section>
+
+<script>
+{
+const D={"agg": {"week": {"n": 319, "rate": 2.9309, "actual": 6, "city_val": 10496}, "nights": [{"date": "2016-11-07", "label": "Mon, Nov 7", "short": "Mon", "n": 206, "rate": 0.8544, "maxg": 180, "actual": 0}, {"date": "2016-11-08", "label": "Tue, Nov 8", "short": "Tue", "n": 9, "rate": 6.8875, "maxg": 2, "actual": 0}, {"date": "2016-11-09", "label": "Wed, Nov 9", "short": "Wed", "n": 11, "rate": 8.7653, "maxg": 4, "actual": 0}, {"date": "2016-11-10", "label": "Thu, Nov 10", "short": "Thu", "n": 12, "rate": 6.5904, "maxg": 2, "actual": 1}, {"date": "2016-11-11", "label": "Fri, Nov 11", "short": "Fri", "n": 45, "rate": 5.4882, "maxg": 20, "actual": 0}, {"date": "2016-11-12", "label": "Sat, Nov 12", "short": "Sat", "n": 17, "rate": 6.5155, "maxg": 2, "actual": 2}, {"date": "2016-11-13", "label": "Sun, Nov 13", "short": "Sun", "n": 19, "rate": 8.6166, "maxg": 3, "actual": 3}]}, "res": {"team": "Group 27", "decision": "How many extra rooms should we overbook for each arrival night next week?", "champion_model": "Logistic regression (L2, class_weight='balanced', SelectKBest k=all, C=10)", "metric": "average_precision", "cv": "grouped 5-fold CV on training set only", "cv_fold_scores": [0.1879, 0.1074, 0.2278, 0.1248, 0.2153], "cv_mean": 0.1726, "cv_ci95": [0.1056, 0.2396], "random_ranking_baseline": 0.0607, "n_train": 46812, "n_validation": 15898, "predicted_rate_note": "predicted_rate = raw probability corrected from balanced weights to the training base rate", "training_base_rate": 0.0607}};
+const A=D.agg,R=D.res,MINN=20,MAXSH=25;
+const pct=(v,d=1)=>v.toFixed(d)+'%';
+const $=id=>document.getElementById(id);
+const rules=n=>{const sh=n.maxg/n.n*100;return[
+ {ok:n.n>=MINN,t:n.n>=MINN?`${n.n} bookings, at or above the 20-booking minimum.`:`Only ${n.n} bookings, below the 20-booking minimum.`},
+ {ok:sh<=MAXSH,t:sh<=MAXSH?`Largest group is ${n.maxg} of ${n.n} bookings (${pct(sh)}), within the 25% limit.`:`One group accounts for ${n.maxg} of ${n.n} bookings (${pct(sh)}), above the 25% limit.`}]};
+const held=A.nights.filter(n=>rules(n).some(r=>!r.ok)).length;
+$('wkRate').textContent=pct(A.week.rate);
+$('wkSub').textContent=`Nov 7–13, 2016 (historical demo week) · ${A.week.n} of ${A.week.city_val.toLocaleString('en-US')} City Hotel validation bookings`;
+$('wkHold').textContent=`${held} of ${A.nights.length}`;
+let sel=0;
+function render(){
+ $('nights').innerHTML=A.nights.map((n,i)=>{const h=rules(n).some(r=>!r.ok);
+  return `<button class="night" role="tab" id="n${i}" aria-selected="${i===sel}" tabindex="${i===sel?0:-1}" data-i="${i}"><span class="d"><b>${n.label}</b><span>${n.n} bookings</span></span><span class="track"><span class="fill" style="display:block;width:${Math.min(n.rate,10)*10}%"></span></span><span class="v">${pct(n.rate)}${h?'<span class="flag">Hold off</span>':''}</span></button>`}).join('');
+ const n=A.nights[sel],rs=rules(n),bad=rs.filter(r=>!r.ok);
+ $('dDate').textContent=n.label+', 2016 · arrival night';
+ $('dRate').textContent=pct(n.rate);
+ $('dN').textContent=`estimated across ${n.n} bookings`;
+ const v=$('dVerdict');v.className='verdict'+(bad.length?'':' ok');
+ v.textContent=bad.length?'Hold off on adding extra rooms':'Evidence is strong enough to use the estimate';
+ $('dRules').innerHTML=rs.map(r=>`<li class="${r.ok?'pass':'fail'}"><span class="x">${r.ok?'✓':'✕'}</span><span>${r.t}</span></li>`).join('');
+ $('dNext').textContent=bad.length?'Check occupancy and confirm group arrivals before raising the limit.':`About ${(n.rate*n.n/100).toFixed(1)} of ${n.n} bookings are expected to cancel late or not show. Compare this with the 24-room rule before setting the limit.`;
+}
+$('nights').addEventListener('click',e=>{const b=e.target.closest('.night');if(!b)return;sel=+b.dataset.i;render();$('n'+sel).focus()});
+$('nights').addEventListener('keydown',e=>{const k={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!k)return;e.preventDefault();sel=(sel+k+A.nights.length)%A.nights.length;render();$('n'+sel).focus()});
+render();
+$('evModel').textContent=`Champion: ${R.champion_model}. Scored by average precision (PR-AUC) on ${R.cv}, ${R.n_train.toLocaleString('en-US')} training bookings.`;
+$('evAp').textContent=R.cv_mean.toFixed(3);
+$('evApSub').textContent=`mean PR-AUC across 5 folds (approx. 95% interval ${R.cv_ci95[0].toFixed(3)}–${R.cv_ci95[1].toFixed(3)})`;
+$('evRnd').textContent=R.random_ranking_baseline.toFixed(3);
+const mx=0.25;
+$('folds').innerHTML=R.cv_fold_scores.map((s,i)=>`<div class="fr"><span>Fold ${i+1}</span><span class="track"><span class="fill" style="display:block;width:${s/mx*100}%"></span><span class="base" style="left:${R.random_ranking_baseline/mx*100}%"></span></span><span class="v">${s.toFixed(3)}</span></div>`).join('');
+$('evTimes').textContent=(R.cv_mean/R.random_ranking_baseline).toFixed(1)+'×';
+$('evAct').textContent=`${A.week.actual} of ${A.week.n}`;
+$('evActSub').textContent=`bookings in the demo week actually cancelled late or did not show (${pct(A.week.actual/A.week.n*100)}), against the ${pct(A.week.rate)} estimate. One week is too few bookings to judge calibration, which is why every night holds off.`;
+$('evBase').textContent=pct(R.training_base_rate*100,2);
+}
+</script>
+</body></html>
